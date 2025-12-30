@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions - Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>View Transactions</h3>
+    </div>
+    <div class="card-body">
+        <!-- Filter Form -->
+        <form method="GET" class="mb-4">
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="date_filter" class="form-label">Date</label>
+                    <input type="date" class="form-control" id="date_filter" name="date_filter" value="{{ request.args.get('date_filter', '') }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="category_filter" class="form-label">Category</label>
+                    <select class="form-control" id="category_filter" name="category_filter">
+                        <option value="all">All Categories</option>
+                        <option value="Food" {% if request.args.get('category_filter') == 'Food' %}selected{% endif %}>Food</option>
+                        <option value="Travel" {% if request.args.get('category_filter') == 'Travel' %}selected{% endif %}>Travel</option>
+                        <option value="Rent" {% if request.args.get('category_filter') == 'Rent' %}selected{% endif %}>Rent</option>
+                        <option value="Utilities" {% if request.args.get('category_filter') == 'Utilities' %}selected{% endif %}>Utilities</option>
+                        <option value="Entertainment" {% if request.args.get('category_filter') == 'Entertainment' %}selected{% endif %}>Entertainment</option>
+                        <option value="Shopping" {% if request.args.get('category_filter') == 'Shopping' %}selected{% endif %}>Shopping</option>
+                        <option value="Healthcare" {% if request.args.get('category_filter') == 'Healthcare' %}selected{% endif %}>Healthcare</option>
+                        <option value="Education" {% if request.args.get('category_filter') == 'Education' %}selected{% endif %}>Education</option>
+                        <option value="Transportation" {% if request.args.get('category_filter') == 'Transportation' %}selected{% endif %}>Transportation</option>
+                        <option value="Other" {% if request.args.get('category_filter') == 'Other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="type_filter" class="form-label">Type</label>
+                    <select class="form-control" id="type_filter" name="type_filter">
+                        <option value="all">All Types</option>
+                        <option value="income" {% if request.args.get('type_filter') == 'income' %}selected{% endif %}>Income</option>
+                        <option value="expense" {% if request.args.get('type_filter') == 'expense' %}selected{% endif %}>Expense</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div>
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a href="{{ url_for('transactions') }}" class="btn btn-secondary">Clear</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Transactions Table -->
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Category/Source</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions %}
+                    <tr>
+                        <td>{{ transaction['date'] }}</td>
+                        <td>
+                            {% if transaction['type'] == 'income' %}
+                                <span class="badge bg-success">Income</span>
+                            {% else %}
+                                <span class="badge bg-danger">Expense</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if transaction['type'] == 'income' %}
+                                {{ transaction['source'] or 'N/A' }}
+                            {% else %}
+                                {{ transaction['category'] or 'N/A' }}
+                            {% endif %}
+                        </td>
+                        <td>{{ transaction['description'] or 'N/A' }}</td>
+                        <td>
+                            {% if transaction['type'] == 'income' %}
+                                <span class="text-success">+₹{{ "%.2f"|format(transaction['amount']) }}</span>
+                            {% else %}
+                                <span class="text-danger">-₹{{ "%.2f"|format(transaction['amount']) }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('edit_transaction', transaction_id=transaction['id']) }}" class="btn btn-sm btn-warning">Edit</a>
+                            <form method="POST" action="{{ url_for('delete_transaction', transaction_id=transaction['id']) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this transaction?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if not transactions %}
+            <p class="text-center">No transactions found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

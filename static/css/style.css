@@ -1,0 +1,216 @@
+/* Custom color palette */
+:root {
+    --primary-color: #9CAB84;
+    --secondary-color: #C5D89D;
+    --background-color: #F6F0D7;
+    --text-color: #333;
+    --text-light: #666;
+}
+
+/* Body styling */
+body {
+    background-color: #F6F0D7; /* F6F0D7 */
+    color: var(--text-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Navbar styling */
+.navbar {
+    background-color: #9CAB84 !important; /* 9CAB84 */
+}
+
+/* Card styling */
+.card {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.card-header {
+    background-color: #C5D89D; /* C5D89D */
+    color: var(--text-color);
+    border-bottom: 1px solid #ddd;
+    border-radius: 8px 8px 0 0 !important;
+    font-weight: bold;
+}
+
+/* Button styling */
+.btn-primary {
+    background-color: #9CAB84; /* 9CAB84 */
+    border-color: #9CAB84;
+}
+
+.btn-primary:hover {
+    background-color: #8a9a72;
+    border-color: #8a9a72;
+}
+
+.btn-success {
+    background-color: #C5D89D; /* C5D89D */
+    border-color: #C5D89D;
+}
+
+.btn-success:hover {
+    background-color: #b3c68a;
+    border-color: #b3c68a;
+}
+
+.btn-danger {
+    background-color: #d35400;
+    border-color: #d35400;
+}
+
+.btn-danger:hover {
+    background-color: #a04100;
+    border-color: #a04100;
+}
+
+.btn-warning {
+    background-color: #f39c12;
+    border-color: #f39c12;
+}
+
+.btn-warning:hover {
+    background-color: #d68910;
+    border-color: #d68910;
+}
+
+/* Form styling */
+.form-control {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 8px 12px;
+}
+
+.form-control:focus {
+    border-color: #9CAB84; /* 9CAB84 */
+    box-shadow: 0 0 0 0.2rem rgba(156, 171, 132, 0.25);
+}
+
+/* Table styling */
+.table {
+    background-color: white;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table th {
+    background-color: #C5D89D; /* C5D89D */
+    color: var(--text-color);
+    border: none;
+}
+
+.table td {
+    border-top: 1px solid #ddd;
+}
+
+/* Badge styling */
+.badge.bg-success {
+    background-color: #C5D89D; /* C5D89D */
+}
+
+.badge.bg-danger {
+    background-color: #e74c3c;
+}
+
+/* Alert styling */
+.alert {
+    border-radius: 4px;
+}
+
+/* Custom background colors */
+.bg-primary {
+    background-color: #9CAB84 !important; /* 9CAB84 */
+}
+
+.bg-success {
+    background-color: #C5D89D !important; /* C5D89D */
+}
+
+.bg-info {
+    background-color: #3498db !important;
+}
+
+/* Footer styling */
+footer {
+    background-color: #9CAB84; /* 9CAB84 */
+    color: white;
+    padding: 20px 0;
+    margin-top: 40px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card {
+        margin-bottom: 15px;
+        margin-left: 5px;
+        margin-right: 5px;
+    }
+    
+    .btn {
+        margin-bottom: 5px;
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+        margin-top: 5px;
+    }
+    
+    .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    
+    .col-md-3, .col-md-4, .col-md-6 {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+    
+    .card-header h3 {
+        font-size: 1.2rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.8rem;
+    }
+}
+
+/* Extra small devices (phones, 600px and below) */
+@media only screen and (max-width: 600px) {
+    body {
+        font-size: 14px;
+    }
+    
+    .container {
+        padding-left: 5px;
+        padding-right: 5px;
+    }
+    
+    .btn-lg {
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+    
+    .card-body {
+        padding: 10px;
+    }
+    
+    .form-control {
+        padding: 6px 8px;
+    }
+}
+
+/* Medium devices (tablets, 601px to 1024px) */
+@media only screen and (min-width: 601px) and (max-width: 1024px) {
+    .container {
+        max-width: 100%;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+    
+    .col-md-3, .col-md-4, .col-md-6 {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}

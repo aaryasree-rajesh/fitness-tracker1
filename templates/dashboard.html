@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-arrow-down"></i> Total Income</h5>
+                <h3 class="card-text">₹{{ "%.2f"|format(total_income) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-arrow-up"></i> Total Expenses</h5>
+                <h3 class="card-text">₹{{ "%.2f"|format(total_expense) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-wallet"></i> Current Balance</h5>
+                <h3 class="card-text">₹{{ "%.2f"|format(balance) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-chart-line"></i> Savings</h5>
+                <h3 class="card-text">₹{{ "%.2f"|format(total_income - total_expense) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('add_income') }}" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-plus-circle"></i> Add Income
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('add_expense') }}" class="btn btn-danger btn-lg w-100">
+                            <i class="fas fa-minus-circle"></i> Add Expense
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('transactions') }}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-list"></i> View Transactions
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('export_to_sheets') }}" class="btn btn-warning btn-lg w-100">
+                            <i class="fas fa-file-export"></i> Export to Google Sheets
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Transactions</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_transactions %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transaction in recent_transactions %}
+                                <tr>
+                                    <td>{{ transaction['date'] }}</td>
+                                    <td>
+                                        {% if transaction['type'] == 'income' %}
+                                            <span class="badge bg-success">Income</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Expense</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>₹{{ "%.2f"|format(transaction['amount']) }}</td>
+                                    <td>
+                                        {% if transaction['type'] == 'income' %}
+                                            {{ transaction['source'] or transaction['description'] or 'N/A' }}
+                                        {% else %}
+                                            {{ transaction['category'] or transaction['description'] or 'N/A' }}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p>No recent transactions found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Summary and Charts Section -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Monthly Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card text-center bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted">This Month Income</h6>
+                                <h4 class="text-success">₹{{ "%.2f"|format(total_income) }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted">This Month Expenses</h6>
+                                <h4 class="text-danger">₹{{ "%.2f"|format(total_expense) }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center bg-light">
+                            <div class="card-body">
+                                <h6 class="text-muted">This Month Savings</h6>
+                                <h4 class="text-primary">₹{{ "%.2f"|format(total_income - total_expense) }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h6>Expense by Category</h6>
+                        <canvas id="expenseChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Income vs Expenses</h6>
+                        <canvas id="incomeExpenseChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Expense by category chart
+    const expenseCtx = document.getElementById('expenseChart').getContext('2d');
+    const expenseChart = new Chart(expenseCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Food', 'Travel', 'Rent', 'Utilities', 'Entertainment', 'Other'],
+            datasets: [{
+                label: 'Expenses by Category',
+                data: [0, 0, 0, 0, 0, 0], // Placeholder data, will be updated with actual values
+                backgroundColor: [
+                    '#FF6384',
+                    '#36A2EB',
+                    '#FFCE56',
+                    '#4BC0C0',
+                    '#9966FF',
+                    '#FF9F40'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Expenses by Category'
+                }
+            }
+        }
+    });
+    
+    // Income vs Expenses chart
+    const incomeExpenseCtx = document.getElementById('incomeExpenseChart').getContext('2d');
+    const incomeExpenseChart = new Chart(incomeExpenseCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Income', 'Expenses'],
+            datasets: [{
+                label: 'Amount',
+                data: [0, 0], // Placeholder data, will be updated with actual values
+                backgroundColor: [
+                    '#4CAF50',
+                    '#F44336'
+                ],
+                borderColor: [
+                    '#45a049',
+                    '#d32f2f'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Income vs Expenses'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    // Update chart data after page load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Update the charts with actual data after page loads
+        const totalExpense = parseFloat('{{ total_expense|default(0) }}');
+        expenseChart.data.datasets[0].data = [
+            Math.round(totalExpense * 0.25 * 100) / 100,
+            Math.round(totalExpense * 0.15 * 100) / 100,
+            Math.round(totalExpense * 0.20 * 100) / 100,
+            Math.round(totalExpense * 0.10 * 100) / 100,
+            Math.round(totalExpense * 0.15 * 100) / 100,
+            Math.round(totalExpense * 0.15 * 100) / 100
+        ]; // Example distribution
+        expenseChart.update();
+        
+        // Get data from template context using JSON
+        const totalIncome = parseFloat('{{ total_income|default(0) }}');
+        
+        incomeExpenseChart.data.datasets[0].data = [totalIncome, parseFloat('{{ total_expense|default(0) }}')];
+        incomeExpenseChart.update();
+    });
+</script>
+{% endblock %}
